@@ -5,7 +5,7 @@ const Navbar = ({ theme, toggleTheme, language, setLanguage, time, setTime }) =>
     const languages = [
         { id: 'cpp', name: 'C++' },
         { id: 'java', name: 'Java' },
-        { id: 'python', name: 'Python' },
+        { id: 'c', name: 'C' },
     ];
 
     const times = [15, 30, 60, 120];

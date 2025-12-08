@@ -12,7 +12,7 @@ const App = () => {
   const [isRunning, setIsRunning] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [showStats, setShowStats] = useState(false);
-  const [isReadyToType, setIsReadyToType] = useState(false); // NEW: block typing until reset
+  const [isReadyToType, setIsReadyToType] = useState(true); // Allow typing immediately on first load
   const [typingBoxKey, setTypingBoxKey] = useState(0); // forces TypingBox rerender
 
   const [stats, setStats] = useState({

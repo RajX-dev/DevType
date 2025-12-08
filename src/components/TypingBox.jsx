@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getRandomSnippet } from '../data/codeSnippets';
 
-const TypingBox = ({ language, isRunning, isFinished, onStart, onFinish, updateStats }) => {
+const TypingBox = ({ language, isRunning, isFinished, isReadyToType, onStart, onFinish, updateStats }) => {
   const [snippet, setSnippet] = useState(null);
   const [typedText, setTypedText] = useState('');
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
@@ -65,6 +65,11 @@ const TypingBox = ({ language, isRunning, isFinished, onStart, onFinish, updateS
   const handleKeyDown = (e) => {
     if (e.key !== 'F5' && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
+    }
+
+    // Don't allow typing if not ready
+    if (!isReadyToType && !isRunning) {
+      return;
     }
 
     if (!isRunning) {
