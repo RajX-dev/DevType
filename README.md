@@ -1,55 +1,39 @@
-# 🚀 DevType
+# DevType
 
-A fast, minimal typing speed test for developers — inspired by [Monkeytype](https://monkeytype.com/). Type faster, break your keyboard, flex your WPM with real code snippets.
+**Code & Logic Typing Studio** for developers — practice real programming snippets with syntax highlighting, multi-line indentation support, live telemetry, and a synchronized **Logic & Resources Side Panel**.
 
----
+## Features
 
-## ⚡ Features
+- **5 Languages, 23 Curated Snippets:** `C++`, `Python`, `TypeScript`, `Java`, and `C` covering Searching, Sorting, Data Structures, Recursion, and Core Algorithms.
+- **Side Learning Companion (`Tabs` / `Sheet`):** Step-by-step logic breakdown (with active-line highlighting while typing), time & space complexity summary, key takeaways, common pitfalls, and official reference links.
+- **Developer Typing Ergonomics:** Instant first-keystroke capture, `Enter` newline + toggleable Smart Indent (`Tab` strict mode), zero-lag pre-tokenized Prism syntax highlighting, and `Esc` quick reset.
+- **Keyboard-First Studio:** `Ctrl/Cmd + K` Command Palette (`CommandDialog`) to jump to any snippet or studio toggle; `15s`, `30s`, `60s`, `120s`, and untimed `Zen` modes.
+- **Night & Paper Themes:** Matte obsidian dark mode (`#0f0f11` / `#1a1a1d`) and archival paper light mode (`#e9e9e6`), built with `shadcn/ui` (`new-york`) and `lucide-react`.
+- **Local Progress Persistence:** Saves preferences, language personal bests, and mastered snippets in `localStorage`.
 
-✅ Code snippets in C++, Java, and C  
-✅ Real-time typing accuracy & WPM calculation  
-✅ Timer with multiple modes (15s, 30s, 60s, 2min)  
-✅ Mistake highlighting  
-✅ Light & Dark mode  
-✅ Fully responsive — works on mobile and desktop  
-✅ Detailed statistics after each test
+## Tech Stack
 
----
+- **React 18** + **TypeScript** + **Vite 7**
+- **Tailwind CSS v3** + **shadcn/ui** + **Lucide Icons**
+- **prism-react-renderer** (pre-tokenized once per snippet load)
+- **Vitest** + **React Testing Library**
 
-## 🛠️ Tech Stack
+## Getting Started
 
-- **React** — frontend framework
-- **Tailwind CSS** — styling
-- **Headless UI** — accessible UI components
+```bash
+npm install
+npm run dev
+```
 
-## 🚀 Getting Started
+## Verification Commands
 
-1. Clone the repository
-2. Install dependencies:
-   ```
-   npm install
-   ```
-3. Start the development server:
-   ```
-   npm run dev
-   ```
-4. Open your browser and navigate to `http://localhost:5173`
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
 
-## 🎯 How to Use
+## Documentation
 
-1. Select your preferred programming language (C++, Java, or C)
-2. Choose a timer duration
-3. Click "Start" or start typing to begin the test
-4. Type the code snippet as accurately as possible
-5. View your results when the test is complete
-6. Try again with a new code snippet
-
-## 🧩 Code Structure
-
-- `src/components/` — React components
-  - `TypingBox.jsx` — Main typing interface
-  - `Timer.jsx` — Timer component
-  - `Stats.jsx` — Statistics display
-  - `Settings.jsx` — Settings panel
-- `src/data/` — Data files
-  - `codeSnippets.js` — Programming language code snippets
+See [`docs/README.md`](./docs/README.md) for the **Docs-First** governance index ([PRD](./docs/PRD.md), [Tech Stack](./docs/TECH_STACK.md), and [Rules](./docs/RULES.md)).
