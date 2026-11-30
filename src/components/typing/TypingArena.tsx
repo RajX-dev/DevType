@@ -136,7 +136,7 @@ export function TypingArena({
           onBlur={() => setIsFocused(false)}
           onClick={() => editorRef.current?.focus()}
           className={cn(
-            'no-ligatures relative max-h-[56vh] min-h-[220px] overflow-auto py-2 font-mono text-[17px] leading-[1.7] outline-none transition-[filter,opacity] duration-200 sm:text-[19px]',
+            'no-ligatures relative max-h-[64vh] min-h-[220px] overflow-auto py-3 font-mono text-[17px] leading-[1.7] outline-none transition-[filter,opacity] duration-200 sm:text-[19px]',
             isTypingActive ? 'cursor-none' : 'cursor-text',
             !isFocused && status !== 'finished' && 'opacity-35 blur-[2px]'
           )}

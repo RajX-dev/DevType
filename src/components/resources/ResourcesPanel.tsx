@@ -7,11 +7,15 @@ import { LANGUAGE_MAP } from '@/data/snippets/languages';
 import { cn } from '@/lib/utils';
 import type { CodeSnippet } from '@/types/snippet';
 
+export type ResourceTab = 'logic' | 'concepts' | 'resources';
+
 interface ResourcesPanelProps {
   snippet: CodeSnippet;
   activeLineIndex: number;
   isRunning: boolean;
   onSelectSnippet: (snippet: CodeSnippet) => void;
+  activeTab?: ResourceTab;
+  onTabChange?: (tab: ResourceTab) => void;
   inDrawer?: boolean;
   className?: string;
 }
@@ -21,6 +25,8 @@ export function ResourcesPanel({
   activeLineIndex,
   isRunning,
   onSelectSnippet,
+  activeTab = 'logic',
+  onTabChange,
   inDrawer = false,
   className,
 }: ResourcesPanelProps) {
@@ -57,7 +63,11 @@ export function ResourcesPanel({
       </div>
 
       {/* Underline Tabs */}
-      <Tabs defaultValue="logic" className="flex min-h-0 flex-1 flex-col">
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => onTabChange?.(value as ResourceTab)}
+        className="flex min-h-0 flex-1 flex-col"
+      >
         <div className={cn('border-b', inDrawer && 'px-5')}>
           <TabsList className="h-9 w-full justify-start gap-5 rounded-none bg-transparent p-0">
             <TabsTrigger

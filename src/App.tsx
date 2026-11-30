@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CommandMenu } from '@/components/layout/CommandMenu';
 import { StudioHeader } from '@/components/layout/StudioHeader';
-import { ResourcesPanel } from '@/components/resources/ResourcesPanel';
+import { ResourcesPanel, type ResourceTab } from '@/components/resources/ResourcesPanel';
 import { ConfigBar } from '@/components/typing/ConfigBar';
 import { ResultsCard } from '@/components/typing/ResultsCard';
 import { TypingArena } from '@/components/typing/TypingArena';
@@ -45,6 +45,7 @@ export function App() {
 
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [resourceTab, setResourceTab] = useState<ResourceTab>('logic');
   const editorRef = useRef<HTMLDivElement>(null);
 
   // Sync theme class with document root
@@ -225,11 +226,11 @@ export function App() {
           isTypingActive={isTypingActive}
         />
 
-        <main className="mx-auto flex w-full max-w-[1320px] flex-1 gap-10 px-5 py-6 sm:px-8">
+        <main className="mx-auto flex w-full max-w-[1320px] flex-1 gap-10 px-5 py-4 sm:px-8 sm:py-6">
           {/* Open Center Stage (Config Bar + Typing Canvas / Results) */}
           <div className="flex min-w-0 flex-1 flex-col">
             {engine.status !== 'finished' && (
-              <div className="mb-8 pt-2">
+              <div className="mb-5 pt-1 sm:mb-8 sm:pt-2">
                 <ConfigBar
                   language={prefs.language}
                   onLanguageChange={handleLanguageChange}
@@ -297,6 +298,8 @@ export function App() {
                 activeLineIndex={engine.activeLineIndex}
                 isRunning={isTypingActive}
                 onSelectSnippet={handleSelectSnippet}
+                activeTab={resourceTab}
+                onTabChange={setResourceTab}
               />
             </div>
           )}
@@ -305,7 +308,7 @@ export function App() {
         {/* Quiet Monkeytype-Style Shortcut Footer */}
         <footer
           className={cn(
-            'pb-6 pt-3 transition-opacity duration-300',
+            'pb-8 pt-4 transition-opacity duration-300 sm:pb-6 sm:pt-3',
             isTypingActive && 'pointer-events-none opacity-0'
           )}
         >
@@ -362,6 +365,8 @@ export function App() {
               activeLineIndex={engine.activeLineIndex}
               isRunning={isTypingActive}
               onSelectSnippet={handleSelectSnippet}
+              activeTab={resourceTab}
+              onTabChange={setResourceTab}
               inDrawer
             />
           </SheetContent>

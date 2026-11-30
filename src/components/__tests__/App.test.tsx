@@ -39,4 +39,25 @@ describe('DevType Studio integration', () => {
     fireEvent.click(themeButton);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
+
+  it('preserves active side-panel tab when toggling panel visibility', () => {
+    render(<App />);
+
+    const docsTab = screen.getByRole('tab', { name: /^docs$/i });
+    fireEvent.mouseDown(docsTab);
+    fireEvent.click(docsTab);
+    expect(docsTab).toHaveAttribute('data-state', 'active');
+
+    const togglePanelBtn = screen.getByRole('button', {
+      name: /toggle logic and resources panel/i,
+    });
+    fireEvent.click(togglePanelBtn);
+    expect(screen.queryByRole('tab', { name: /^docs$/i })).not.toBeInTheDocument();
+
+    fireEvent.click(togglePanelBtn);
+    expect(screen.getByRole('tab', { name: /^docs$/i })).toHaveAttribute(
+      'data-state',
+      'active'
+    );
+  });
 });
