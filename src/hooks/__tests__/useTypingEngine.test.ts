@@ -172,9 +172,37 @@ describe('useTypingEngine', () => {
 
     expect(result.current.status).toBe('finished');
     expect(result.current.timeLeft).toBe(0);
+    expect(result.current.wpmSamples).toHaveLength(15);
+    expect(result.current.consistency).toBeGreaterThanOrEqual(0);
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete.mock.calls[0][1]).toBe(false);
     expect(onComplete.mock.calls[0][0].elapsedSeconds).toBe(15);
     expect(onComplete.mock.calls[0][0].correctChars).toBe(8);
+  });
+
+  it('samples per-second WPM timeline with high consistency during steady typing', () => {
+    const { result } = renderHook(() =>
+      useTypingEngine({
+        snippet: SAMPLE_SNIPPET,
+        duration: 60,
+        smartIndent: true,
+      })
+    );
+
+    // Type 4 chars per second across 4 seconds (steady 48 WPM pace)
+    const chunks = ['int ', 'main', '() {', '\n'];
+    for (const chunk of chunks) {
+      act(() => {
+        for (const key of chunk) {
+          result.current.handleKeyDown(createKeyEvent(key === '\n' ? 'Enter' : key));
+        }
+      });
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+    }
+
+    expect(result.current.wpmSamples.length).toBeGreaterThanOrEqual(4);
+    expect(result.current.consistency).toBeGreaterThanOrEqual(75);
   });
 });

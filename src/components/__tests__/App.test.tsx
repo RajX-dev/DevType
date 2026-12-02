@@ -24,7 +24,8 @@ describe('DevType Studio integration', () => {
     const canvas = screen.getByRole('textbox');
     fireEvent.keyDown(canvas, { key: 'a' });
 
-    expect(screen.getByText(/1\/\d+ chars/i)).toBeInTheDocument();
+    expect(screen.getByText(/1\/\d+/)).toBeInTheDocument();
+    expect(screen.getByText(/0 wpm ·/i)).toBeInTheDocument();
   });
 
   it('toggles between Night and Paper theme cleanly', () => {
@@ -59,5 +60,15 @@ describe('DevType Studio integration', () => {
       'data-state',
       'active'
     );
+  });
+
+  it('opens Run History dialog from the header', () => {
+    render(<App />);
+
+    const historyBtn = screen.getByRole('button', { name: /open run history/i });
+    fireEvent.click(historyBtn);
+
+    expect(screen.getByText(/run history \/\/ local telemetry/i)).toBeInTheDocument();
+    expect(screen.getByText(/best wpm/i)).toBeInTheDocument();
   });
 });

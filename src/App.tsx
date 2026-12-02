@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CommandMenu } from '@/components/layout/CommandMenu';
+import { HistoryDialog } from '@/components/layout/HistoryDialog';
 import { StudioHeader } from '@/components/layout/StudioHeader';
 import { ResourcesPanel, type ResourceTab } from '@/components/resources/ResourcesPanel';
 import { ConfigBar } from '@/components/typing/ConfigBar';
@@ -19,6 +20,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useTypingEngine } from '@/hooks/useTypingEngine';
 import {
   appendHistory,
+  clearHistory,
   loadHistory,
   loadMasteredIds,
   loadPreferences,
@@ -45,6 +47,7 @@ export function App() {
 
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [resourceTab, setResourceTab] = useState<ResourceTab>('logic');
   const editorRef = useRef<HTMLDivElement>(null);
 
@@ -94,7 +97,7 @@ export function App() {
   }, [history, snippet.language]);
 
   const handleComplete = useCallback(
-    (finalStats: TypingStats, completedFullSnippet: boolean) => {
+    (finalStats: TypingStats, completedFullSnippet: boolean, consistency: number) => {
       const priorBest = history
         .filter((item) => item.language === snippet.language)
         .reduce((max, item) => Math.max(max, item.wpm), 0);
@@ -111,6 +114,7 @@ export function App() {
         wpm: finalStats.wpm,
         rawWpm: finalStats.rawWpm,
         accuracy: finalStats.accuracy,
+        consistency,
         completedFullSnippet,
         timestamp: Date.now(),
       };
@@ -133,7 +137,7 @@ export function App() {
   // Monkeytype-style global key capture: pressing any printable key on body focuses & starts typing
   useEffect(() => {
     const onWindowKeyDown = (e: KeyboardEvent) => {
-      if (commandOpen || mobileResourcesOpen || engine.status === 'finished') return;
+      if (commandOpen || mobileResourcesOpen || historyOpen || engine.status === 'finished') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const activeEl = document.activeElement;
@@ -154,7 +158,7 @@ export function App() {
 
     window.addEventListener('keydown', onWindowKeyDown);
     return () => window.removeEventListener('keydown', onWindowKeyDown);
-  }, [commandOpen, engine, mobileResourcesOpen]);
+  }, [commandOpen, engine, historyOpen, mobileResourcesOpen]);
 
   const handleRandomize = useCallback(() => {
     const next = getRandomSnippet(
@@ -208,6 +212,11 @@ export function App() {
     updatePref('theme', prefs.theme === 'dark' ? 'light' : 'dark');
   }, [prefs.theme, updatePref]);
 
+  const handleClearHistory = useCallback(() => {
+    clearHistory();
+    setHistory([]);
+  }, []);
+
   const isTypingActive = engine.status === 'running';
   const showDesktopRail = isWideDesktop && prefs.showSidePanel;
 
@@ -221,6 +230,7 @@ export function App() {
           onToggleSidePanel={() => updatePref('showSidePanel', !prefs.showSidePanel)}
           onOpenMobileResources={() => setMobileResourcesOpen(true)}
           onOpenCommandMenu={() => setCommandOpen(true)}
+          onOpenHistory={() => setHistoryOpen(true)}
           masteredCount={masteredIds.length}
           totalSnippets={ALL_SNIPPETS.length}
           isTypingActive={isTypingActive}
@@ -251,6 +261,9 @@ export function App() {
                   snippet={snippet}
                   duration={prefs.duration}
                   stats={engine.stats}
+                  wpmSamples={engine.wpmSamples}
+                  consistency={engine.consistency}
+                  errorBreakdown={engine.errorBreakdown}
                   completedFullSnippet={lastRunMeta.completedFullSnippet}
                   bestWpm={bestForCurrentLanguage}
                   isNewBest={lastRunMeta.isNewBest}
@@ -384,6 +397,16 @@ export function App() {
           onToggleTheme={toggleTheme}
           onToggleSidePanel={() => updatePref('showSidePanel', !prefs.showSidePanel)}
           onToggleSmartIndent={() => updatePref('smartIndent', !prefs.smartIndent)}
+          onOpenHistory={() => setHistoryOpen(true)}
+        />
+
+        {/* Local Run History Dialog */}
+        <HistoryDialog
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
+          history={history}
+          onSelectSnippet={handleSelectSnippet}
+          onClearHistory={handleClearHistory}
         />
       </div>
     </TooltipProvider>

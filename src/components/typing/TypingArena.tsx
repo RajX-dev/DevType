@@ -118,7 +118,7 @@ export function TypingArena({
 
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
           {isTypingActive && activeLogicStep
-            ? activeLogicStep.title.toLowerCase()
+            ? `${activeLogicStep.title.toLowerCase()} · ${typedText.length}/${targetCode.length}`
             : `${typedText.length}/${targetCode.length} chars`}
         </span>
       </div>

@@ -4,6 +4,21 @@ export type TestDuration = 15 | 30 | 60 | 120 | 0;
 
 export type TestStatus = 'idle' | 'running' | 'finished';
 
+export interface WpmSample {
+  second: number;
+  wpm: number;
+  rawWpm: number;
+}
+
+export interface CharErrorBreakdown {
+  identifierErrors: number;
+  identifierTotal: number;
+  symbolErrors: number;
+  symbolTotal: number;
+  whitespaceErrors: number;
+  whitespaceTotal: number;
+}
+
 export interface TypingStats {
   wpm: number;
   rawWpm: number;
@@ -26,6 +41,7 @@ export interface SessionRecord {
   wpm: number;
   rawWpm: number;
   accuracy: number;
+  consistency?: number;
   completedFullSnippet: boolean;
   timestamp: number;
 }

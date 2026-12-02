@@ -1,4 +1,4 @@
-import type { TypingStats } from '@/types/telemetry';
+import type { CharErrorBreakdown, TypingStats, WpmSample } from '@/types/telemetry';
 
 export function normalizeCode(code: string): string {
   return code.replace(/\r\n/g, '\n');
@@ -142,4 +142,59 @@ export function evaluateTyping(
     elapsedSeconds,
     completionPercent,
   };
+}
+
+export function analyzeCharacterErrors(
+  targetCode: string,
+  typedText: string
+): CharErrorBreakdown {
+  const safeTarget = normalizeCode(targetCode);
+  const len = Math.min(typedText.length, safeTarget.length);
+
+  let identifierErrors = 0;
+  let identifierTotal = 0;
+  let symbolErrors = 0;
+  let symbolTotal = 0;
+  let whitespaceErrors = 0;
+  let whitespaceTotal = 0;
+
+  for (let i = 0; i < len; i++) {
+    const targetChar = safeTarget[i];
+    const isMatch = typedText[i] === targetChar;
+
+    if (targetChar === ' ' || targetChar === '\n') {
+      whitespaceTotal++;
+      if (!isMatch) whitespaceErrors++;
+    } else if (/[a-zA-Z0-9_]/.test(targetChar)) {
+      identifierTotal++;
+      if (!isMatch) identifierErrors++;
+    } else {
+      symbolTotal++;
+      if (!isMatch) symbolErrors++;
+    }
+  }
+
+  return {
+    identifierErrors,
+    identifierTotal,
+    symbolErrors,
+    symbolTotal,
+    whitespaceErrors,
+    whitespaceTotal,
+  };
+}
+
+export function computeConsistency(samples: WpmSample[]): number {
+  if (samples.length === 0) return 0;
+  if (samples.length === 1) return samples[0].wpm > 0 ? 100 : 0;
+
+  const values = samples.map((s) => s.wpm);
+  const mean = values.reduce((sum, val) => sum + val, 0) / values.length;
+  if (mean <= 0) return 0;
+
+  const variance =
+    values.reduce((sum, val) => sum + (val - mean) ** 2, 0) / values.length;
+  const stdDev = Math.sqrt(variance);
+  const score = Math.round(100 * (1 - stdDev / mean));
+  return Math.max(0, Math.min(100, score));
 }

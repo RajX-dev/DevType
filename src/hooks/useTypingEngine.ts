@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  analyzeCharacterErrors,
+  computeConsistency,
   evaluateTyping,
   getEnterInsertSlice,
   getLineIndexAtOffset,
@@ -7,7 +9,13 @@ import {
   normalizeCode,
 } from '@/lib/metrics';
 import type { CodeSnippet } from '@/types/snippet';
-import type { TestDuration, TestStatus, TypingStats } from '@/types/telemetry';
+import type {
+  CharErrorBreakdown,
+  TestDuration,
+  TestStatus,
+  TypingStats,
+  WpmSample,
+} from '@/types/telemetry';
 
 const IGNORED_KEYS = new Set([
   'Shift',
@@ -34,7 +42,11 @@ export interface UseTypingEngineOptions {
   snippet: CodeSnippet;
   duration: TestDuration;
   smartIndent: boolean;
-  onComplete?: (stats: TypingStats, completedFullSnippet: boolean) => void;
+  onComplete?: (
+    stats: TypingStats,
+    completedFullSnippet: boolean,
+    consistency: number
+  ) => void;
 }
 
 export interface UseTypingEngineResult {
@@ -44,6 +56,9 @@ export interface UseTypingEngineResult {
   timeLeft: number;
   elapsedMs: number;
   stats: TypingStats;
+  wpmSamples: WpmSample[];
+  consistency: number;
+  errorBreakdown: CharErrorBreakdown;
   activeLineIndex: number;
   start: () => void;
   reset: () => void;
@@ -62,12 +77,15 @@ export function useTypingEngine({
   const [typedText, setTypedText] = useState('');
   const [timeLeft, setTimeLeft] = useState<number>(duration);
   const [elapsedMs, setElapsedMs] = useState<number>(0);
+  const [wpmSamples, setWpmSamples] = useState<WpmSample[]>([]);
 
   // Synchronous refs keep rapid burst typing immune to stale React closures
   const statusRef = useRef<TestStatus>('idle');
   const typedTextRef = useRef<string>('');
   const startedAtRef = useRef<number | null>(null);
   const completedRunRef = useRef<boolean>(false);
+  const samplesRef = useRef<WpmSample[]>([]);
+  const lastSampleSecondRef = useRef<number>(0);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
@@ -76,10 +94,13 @@ export function useTypingEngine({
     completedRunRef.current = false;
     statusRef.current = 'idle';
     typedTextRef.current = '';
+    samplesRef.current = [];
+    lastSampleSecondRef.current = 0;
     setStatus('idle');
     setTypedText('');
     setTimeLeft(duration);
     setElapsedMs(0);
+    setWpmSamples([]);
   }, [duration]);
 
   useEffect(() => {
@@ -93,8 +114,28 @@ export function useTypingEngine({
       statusRef.current = 'finished';
       setStatus('finished');
       setElapsedMs(finalElapsedMs);
+
       const finalStats = evaluateTyping(targetCode, finalTyped, finalElapsedMs);
-      onCompleteRef.current?.(finalStats, completedFullSnippet);
+      const finalSecond = Math.max(1, Math.round(finalElapsedMs / 1000));
+      const existing = samplesRef.current;
+      if (
+        existing.length === 0 ||
+        existing[existing.length - 1].second !== finalSecond
+      ) {
+        samplesRef.current = [
+          ...existing,
+          {
+            second: finalSecond,
+            wpm: finalStats.wpm,
+            rawWpm: finalStats.rawWpm,
+          },
+        ];
+      }
+
+      const finalSamples = [...samplesRef.current];
+      setWpmSamples(finalSamples);
+      const finalConsistency = computeConsistency(finalSamples);
+      onCompleteRef.current?.(finalStats, completedFullSnippet, finalConsistency);
     },
     [targetCode]
   );
@@ -103,10 +144,13 @@ export function useTypingEngine({
     if (statusRef.current === 'running' || statusRef.current === 'finished') return;
     startedAtRef.current = Date.now();
     completedRunRef.current = false;
+    samplesRef.current = [];
+    lastSampleSecondRef.current = 0;
     statusRef.current = 'running';
     setStatus('running');
     setTimeLeft(duration);
     setElapsedMs(0);
+    setWpmSamples([]);
   }, [duration]);
 
   useEffect(() => {
@@ -115,9 +159,24 @@ export function useTypingEngine({
     const tick = window.setInterval(() => {
       if (startedAtRef.current === null || statusRef.current !== 'running') return;
       const nowElapsed = Date.now() - startedAtRef.current;
+      const wholeSec = Math.floor(nowElapsed / 1000);
+
+      if (wholeSec >= 1 && wholeSec > lastSampleSecondRef.current) {
+        lastSampleSecondRef.current = wholeSec;
+        const snap = evaluateTyping(
+          targetCode,
+          typedTextRef.current,
+          wholeSec * 1000
+        );
+        samplesRef.current = [
+          ...samplesRef.current,
+          { second: wholeSec, wpm: snap.wpm, rawWpm: snap.rawWpm },
+        ];
+        setWpmSamples(samplesRef.current);
+      }
 
       if (duration > 0) {
-        const remaining = Math.max(0, duration - Math.floor(nowElapsed / 1000));
+        const remaining = Math.max(0, duration - wholeSec);
         setTimeLeft(remaining);
         if (nowElapsed >= duration * 1000) {
           setTimeLeft(0);
@@ -130,7 +189,7 @@ export function useTypingEngine({
     }, 100);
 
     return () => window.clearInterval(tick);
-  }, [status, duration, finalizeRun]);
+  }, [status, duration, finalizeRun, targetCode]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLElement>) => {
@@ -185,9 +244,12 @@ export function useTypingEngine({
         const now = Date.now();
         startedAtRef.current = now;
         completedRunRef.current = false;
+        samplesRef.current = [];
+        lastSampleSecondRef.current = 0;
         statusRef.current = 'running';
         setStatus('running');
         setTimeLeft(duration);
+        setWpmSamples([]);
       } else if (startedAtRef.current !== null) {
         currentElapsed = Date.now() - startedAtRef.current;
       }
@@ -211,6 +273,13 @@ export function useTypingEngine({
     [targetCode, typedText, elapsedMs]
   );
 
+  const consistency = useMemo(() => computeConsistency(wpmSamples), [wpmSamples]);
+
+  const errorBreakdown = useMemo(
+    () => analyzeCharacterErrors(targetCode, typedText),
+    [targetCode, typedText]
+  );
+
   const activeLineIndex = useMemo(
     () => getLineIndexAtOffset(targetCode, typedText.length),
     [targetCode, typedText.length]
@@ -223,6 +292,9 @@ export function useTypingEngine({
     timeLeft,
     elapsedMs,
     stats,
+    wpmSamples,
+    consistency,
+    errorBreakdown,
     activeLineIndex,
     start,
     reset,

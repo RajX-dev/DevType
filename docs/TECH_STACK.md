@@ -39,8 +39,8 @@ All UI surfaces will be composed from `shadcn/ui` primitives in `src/components/
 | **Top Bar & Config Bar** | `Button`, `ToggleGroup`, `Tooltip`, `Separator`, `Kbd` | Minimal header triggers and Monkeytype-style borderless recessed config bar |
 | **Logic & Resources Companion** | `Tabs`, `ScrollArea`, `Separator`, `Button` | Sleek open side rail (underline tabs for `Logic`, `Notes`, `Docs`) collapsible with `Ctrl+\` |
 | **Responsive Resources Drawer** | `Sheet` | Slide-over learning panel on `< 1280px` viewports |
-| **Quick Navigation** | `Command` (`CommandDialog`) | `Cmd/Ctrl + K` command palette to jump to any language, snippet, difficulty, or toggle modes |
-| **Post-Run Results View** | `Button`, `Tooltip`, `Separator` | Monkeytype-inspired typographic hero metrics (`wpm`, `acc`) + clean action icon strip |
+| **Quick Navigation & History** | `Command` (`CommandDialog`), `Dialog`, `ScrollArea` | `Cmd/Ctrl + K` command palette and saved local run history viewer |
+| **Post-Run Results View** | `Button`, `Tooltip`, `Separator` | Monkeytype-inspired hero metrics (`wpm`, `acc`), SVG WPM timeline sparkline, consistency & keystroke error breakdown |
 
 ---
 

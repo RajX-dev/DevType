@@ -1,4 +1,4 @@
-import { BookOpen, Command as CommandIcon, Keyboard, Moon, PanelRight, Sun } from 'lucide-react';
+import { BookOpen, Command as CommandIcon, History, Keyboard, Moon, PanelRight, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -10,6 +10,7 @@ interface StudioHeaderProps {
   onToggleSidePanel: () => void;
   onOpenMobileResources: () => void;
   onOpenCommandMenu: () => void;
+  onOpenHistory: () => void;
   masteredCount: number;
   totalSnippets: number;
   isTypingActive: boolean;
@@ -22,6 +23,7 @@ export function StudioHeader({
   onToggleSidePanel,
   onOpenMobileResources,
   onOpenCommandMenu,
+  onOpenHistory,
   masteredCount,
   totalSnippets,
   isTypingActive,
@@ -78,6 +80,23 @@ export function StudioHeader({
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs">
                 Snippets & commands (Ctrl+K)
+              </TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={onOpenHistory}
+                  aria-label="Open run history"
+                  className="h-8 w-8 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                >
+                  <History className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs">
+                Run history
               </TooltipContent>
             </Tooltip>
 

@@ -1,4 +1,13 @@
-import { CheckCircle2, Code2, Moon, PanelRight, RotateCcw, Shuffle, Sun } from 'lucide-react';
+import {
+  CheckCircle2,
+  Code2,
+  History,
+  Moon,
+  PanelRight,
+  RotateCcw,
+  Shuffle,
+  Sun,
+} from 'lucide-react';
 import {
   CommandDialog,
   CommandEmpty,
@@ -24,6 +33,7 @@ interface CommandMenuProps {
   onToggleTheme: () => void;
   onToggleSidePanel: () => void;
   onToggleSmartIndent: () => void;
+  onOpenHistory: () => void;
 }
 
 export function CommandMenu({
@@ -37,6 +47,7 @@ export function CommandMenu({
   onToggleTheme,
   onToggleSidePanel,
   onToggleSmartIndent,
+  onOpenHistory,
 }: CommandMenuProps) {
   const runAction = (fn: () => void) => {
     fn();
@@ -58,6 +69,10 @@ export function CommandMenu({
             <RotateCcw className="mr-2 h-4 w-4" />
             <span>Reset Current Run</span>
             <CommandShortcut>Esc</CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={() => runAction(onOpenHistory)}>
+            <History className="mr-2 h-4 w-4" />
+            <span>View Run History</span>
           </CommandItem>
           <CommandItem onSelect={() => runAction(onToggleSidePanel)}>
             <PanelRight className="mr-2 h-4 w-4" />

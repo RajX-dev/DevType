@@ -59,6 +59,15 @@ export function appendHistory(record: SessionRecord): SessionRecord[] {
   return next;
 }
 
+export function clearHistory(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(HISTORY_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function loadMasteredIds(): string[] {
   const parsed = safeReadJson<string[]>(MASTERED_KEY, []);
   return Array.isArray(parsed) ? parsed : [];

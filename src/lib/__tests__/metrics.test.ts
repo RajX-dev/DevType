@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  analyzeCharacterErrors,
+  computeConsistency,
   evaluateTyping,
   getEnterInsertSlice,
   getLineIndexAtOffset,
@@ -67,5 +69,36 @@ describe('metrics helpers', () => {
     expect(partialStats.accuracy).toBe(80);
     expect(partialStats.wpm).toBe(Math.round(8 / 5 / 0.25));
     expect(partialStats.rawWpm).toBe(Math.round(10 / 5 / 0.25));
+  });
+
+  it('categorizes errors across identifiers, symbols, and whitespace', () => {
+    const target = 'int a = 1;\n';
+    const typed = 'inx a ! 1;\n';
+    const breakdown = analyzeCharacterErrors(target, typed);
+
+    expect(breakdown.identifierTotal).toBe(5);
+    expect(breakdown.identifierErrors).toBe(1);
+    expect(breakdown.symbolTotal).toBe(2);
+    expect(breakdown.symbolErrors).toBe(1);
+    expect(breakdown.whitespaceTotal).toBe(4);
+    expect(breakdown.whitespaceErrors).toBe(0);
+  });
+
+  it('computes WPM consistency score across timeline samples', () => {
+    expect(computeConsistency([])).toBe(0);
+    expect(computeConsistency([{ second: 1, wpm: 60, rawWpm: 60 }])).toBe(100);
+    expect(
+      computeConsistency([
+        { second: 1, wpm: 60, rawWpm: 62 },
+        { second: 2, wpm: 60, rawWpm: 62 },
+        { second: 3, wpm: 60, rawWpm: 62 },
+      ])
+    ).toBe(100);
+    expect(
+      computeConsistency([
+        { second: 1, wpm: 40, rawWpm: 45 },
+        { second: 2, wpm: 80, rawWpm: 85 },
+      ])
+    ).toBeLessThan(80);
   });
 });

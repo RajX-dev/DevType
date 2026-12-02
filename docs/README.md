@@ -12,8 +12,15 @@ Welcome to the **DevType** documentation directory. Per [RULES.md](./RULES.md), 
 
 ## Current Phase Status
 
-- **Current Stage:** **Phase 1 — Completed**
-- **Theme Alignment:** Matte obsidian Night mode (`#0f0f11` / `#1a1a1d` / `#e9e9e6`) & Paper light mode (`#e9e9e6` / `#dfdfda` / `#111`), `Plus Jakarta Sans` + `JetBrains Mono` (`tabular-nums`), hairline `1px` borders, inverted pill selectors, and inverted block caret.
+- **Current Stage:** **Phase 2 — Active Learning & Telemetry**
+- **Theme Alignment:** Matte obsidian Night mode (`#131316` / `#1b1b1f` / `#e4e3dc` + `#ddb44b` champagne) & Paper light mode (`#e9e9e6` / `#deded9` / `#171715`), `Plus Jakarta Sans` + `JetBrains Mono` (`tabular-nums`, `no-ligatures`), Monkeytype open canvas, and `2px` vertical caret.
+
+## Phase 2 Implementation Checklist
+
+- [x] Line-synced logic highlighting (`logicSteps[].lines`) and `Cmd/Ctrl + K` `CommandMenu`.
+- [x] `localStorage` persistence for preferences, mastered snippets, and run history.
+- [x] Add per-second WPM timeline sampling, consistency score, and symbol vs. identifier error breakdown in `ResultsCard`.
+- [x] Add `HistoryDialog` (`shadcn/ui` `Dialog`) to review past runs and jump directly back to any snippet.
 
 ## Phase 1 Implementation Checklist
 
